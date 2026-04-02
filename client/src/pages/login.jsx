@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
+import { api } from "../lib/api";
 
 const schema = z.object({
     email: z.string().email("Email invalide"),
@@ -10,52 +12,71 @@ const schema = z.object({
 });
 
 export default function Login() {
+    const [serverError, setServerError] = useState("");
+    const [successMessage, setSuccessMessage] = useState("");
+
     const {
         register,
         handleSubmit,
-        formState: { errors },
+        formState: { errors, isSubmitting },
     } = useForm({
         resolver: zodResolver(schema),
     });
 
-    const onSubmit = (data) => {
-        console.log("Login data:", data);
-        // API call ici plus tard
+    const onSubmit = async (data) => {
+        setServerError("");
+        setSuccessMessage("");
+
+        try {
+            const response = await api.post("/auth/login", data);
+
+            localStorage.setItem("token", response.data.token);
+            localStorage.setItem("user", JSON.stringify(response.data.user));
+
+            setSuccessMessage(`Bienvenue ${response.data.user.name} !`);
+            console.log("Login success:", response.data);
+        } catch (error) {
+            const message =
+                error.response?.data?.message || "Une erreur est survenue";
+            setServerError(message);
+        }
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-white">
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-white px-4">
             <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-lg">
+                <h1 className="text-2xl font-bold text-center mb-2">CvHack</h1>
+                <p className="text-sm text-center text-gray-500 mb-6">
+                    Connecte-toi à ton espace
+                </p>
 
-                {/* Logo */}
-                <h1 className="text-2xl font-bold text-center mb-6">
-                    CvHack
-                </h1>
-
-                {/* Form */}
                 <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-
                     <div>
                         <Input label="Email" {...register("email")} />
                         {errors.email && (
-                            <p className="text-red-500 text-sm">{errors.email.message}</p>
+                            <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
                         )}
                     </div>
 
                     <div>
                         <Input label="Mot de passe" type="password" {...register("password")} />
                         {errors.password && (
-                            <p className="text-red-500 text-sm">{errors.password.message}</p>
+                            <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
                         )}
                     </div>
 
-                    <Button type="submit">Se connecter</Button>
-                </form>
+                    {serverError && (
+                        <p className="text-red-500 text-sm">{serverError}</p>
+                    )}
 
-                {/* Footer */}
-                <p className="text-sm text-center mt-4 text-gray-500">
-                    Pas de compte ? <span className="text-blue-600 cursor-pointer">Créer un compte</span>
-                </p>
+                    {successMessage && (
+                        <p className="text-green-600 text-sm">{successMessage}</p>
+                    )}
+
+                    <Button type="submit" disabled={isSubmitting}>
+                        {isSubmitting ? "Connexion..." : "Se connecter"}
+                    </Button>
+                </form>
             </div>
         </div>
     );
