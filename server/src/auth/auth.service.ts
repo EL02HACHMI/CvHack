@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
 
 @Injectable()
 export class AuthService {
@@ -22,6 +22,22 @@ export class AuthService {
                 name: demoUser.name,
             },
             token: 'fake-jwt-token-for-now',
+        };
+    }
+
+    register(name: string, email: string, password: string) {
+        if (email === 'test@cvhack.com') {
+            throw new ConflictException('User already exists');
+        }
+
+        return {
+            message: 'Account created',
+            user: {
+                id: '2',
+                name,
+                email,
+            },
+            token: 'fake-register-token',
         };
     }
 }
