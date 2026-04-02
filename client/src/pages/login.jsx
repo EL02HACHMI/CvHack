@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -59,15 +60,19 @@ export default function Login() {
                     </div>
 
                     <div>
-                        <Input label="Mot de passe" type="password" {...register("password")} />
+                        <Input
+                            label="Mot de passe"
+                            type="password"
+                            {...register("password")}
+                        />
                         {errors.password && (
-                            <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
+                            <p className="text-red-500 text-sm mt-1">
+                                {errors.password.message}
+                            </p>
                         )}
                     </div>
 
-                    {serverError && (
-                        <p className="text-red-500 text-sm">{serverError}</p>
-                    )}
+                    {serverError && <p className="text-red-500 text-sm">{serverError}</p>}
 
                     {successMessage && (
                         <p className="text-green-600 text-sm">{successMessage}</p>
@@ -77,6 +82,13 @@ export default function Login() {
                         {isSubmitting ? "Connexion..." : "Se connecter"}
                     </Button>
                 </form>
+
+                <p className="text-sm text-center mt-4 text-gray-500">
+                    Pas de compte ?{" "}
+                    <Link to="/register" className="text-blue-600 hover:underline">
+                        Créer un compte
+                    </Link>
+                </p>
             </div>
         </div>
     );
